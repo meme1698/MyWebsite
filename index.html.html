@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Front-Facing Moving Text Heart</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #050505;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      font-family: 'Courier New', Courier, monospace;
+      perspective: 1000px;
+    }
+
+    .scene {
+      position: relative;
+      width: 450px;
+      height: 450px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform-style: preserve-3d;
+      /* منظور أمامي مباشر تماماً بدون ميلان */
+      transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+    }
+
+    .love-word {
+      position: absolute;
+      color: #ea80b0;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      white-space: nowrap;
+      text-shadow: 0 0 8px rgba(234, 128, 176, 0.7);
+      user-select: none;
+      transform-style: preserve-3d;
+      opacity: 0; /* يبدأ مخفياً قبل التأخير */
+      transition: opacity 0.5s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scene" id="heart-container"></div>
+
+  <script>
+    const container = document.getElementById('heart-container');
+    const totalWords = 100;
+    const text = "I love you";
+    const words = [];
+
+    for (let i = 0; i < totalWords; i++) {
+      const span = document.createElement('span');
+      span.className = 'love-word';
+      span.innerText = text;
+      container.appendChild(span);
+      words.push(span);
+    }
+
+    let angleOffset = 0;
+    let startTime = null;
+
+    function animate(timestamp) {
+      if (!startTime) startTime = timestamp;
+      const elapsed = timestamp - startTime;
+
+      // التأخير لمدة ثانية (1000 ملي ثانية) ثم الظهور التدريجي
+      let globalFade = 0;
+      if (elapsed > 1000) {
+        globalFade = Math.min(1, (elapsed - 1000) / 1000);
+      }
+
+      // استمرار الحركة البطيئة للكلمات حول مسار القلب
+      angleOffset += 0.004;
+
+      words.forEach((word, index) => {
+        const t = (index / totalWords) * Math.PI * 2 + angleOffset;
+
+        const x = 16 * Math.pow(Math.sin(t), 3);
+        const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        
+        // عمق بسيط جداً لإبقاء التداخل جميلاً دون إمالة القلب
+        const z = Math.sin(t * 2) * 15;
+
+        const scale = 13.5;
+        const posX = x * scale;
+        const posY = y * scale;
+
+        // الكلمات تتحرك على المسار وتبقى مواجهة لك دون دوران جانبي للقلب
+        word.style.transform = `translate3d(${posX}px, ${posY}px, ${z}px)`;
+        
+        const depthOpacity = (z + 25) / 40;
+        word.style.opacity = Math.max(0.4, Math.min(1, depthOpacity)) * globalFade;
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+
+</body>
+</html>
